@@ -115,6 +115,38 @@ footer,footer a{color:#6b727c} a{color:#7fa9ec}
 .bvc .p{font-size:19px;font-weight:800;color:#86d39d} .bvc .p.na{font-size:13px;color:#9aa1ab;font-weight:600} .bvc .q{font-size:12px;font-weight:700;background:#2a2f36;border-radius:8px;padding:3px 7px;color:#c9ced4}
 .bvt{display:flex;gap:8px;margin:0 0 10px} .bvt button{width:auto;flex:1;margin:0;padding:10px;font-size:14px}
 .bvfoot{text-align:center;color:#6b727c;font-size:12px;margin:14px 0 4px}
+.tabbar a{font-size:11px;line-height:1.15;padding:8px 0 6px;white-space:nowrap}
+.tabbar a i{font-size:20px}
+.badge.blu{background:#243044;color:#9ec0f0}
+.warnp{color:#e3c46f}
+.hunt-tools{position:sticky;top:env(safe-area-inset-top);z-index:6;background:#121417;padding:2px 0 4px;margin-bottom:4px}
+.hunt-tools input{margin:0 0 8px}
+#huntChips{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;margin-bottom:8px;padding-bottom:0}
+#huntChips .chip{flex:0 0 auto;text-align:center;padding:8px 14px;font-size:15px}
+@media(max-width:520px){
+  #huntChips{display:grid;grid-template-columns:1fr 1fr}
+  #huntChips .chip{padding:10px 8px;font-size:14px}
+}
+.hunt-sum{margin-bottom:10px}
+.hunt-kicker{font-size:12px;font-weight:800;letter-spacing:.4px;margin-bottom:4px}
+.hunt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hunt-head .badge{flex:0 0 auto;margin:3px 0 0}
+.card.hc{border-left:5px solid #5b626b}
+.card.hc.t-top-pick{border-left-color:#5aa874}
+.card.hc.t-selective{border-left-color:#5b8bd6}
+.card.hc.t-watch{border-left-color:#c9a24a}
+.card.hc.t-caution{border-left-color:#c9a24a}
+.card.hc.t-trap{border-left-color:#c8606a}
+.hunt-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+@media(min-width:800px){.hunt-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hunt-g div{background:#15181c;border-radius:10px;padding:8px 10px;min-width:0}
+.hunt-g span{display:block;font-size:12px;font-weight:600;color:#9aa1ab}
+.hunt-g b{display:block;font-size:17px;font-weight:800;letter-spacing:-.2px;margin-top:2px;line-height:1.25;overflow-wrap:break-word}
+.hunt-meta{font-size:13px;color:#9aa1ab;margin-top:2px}
+.hunt-note{font-size:16px;line-height:1.4;margin:8px 0 0;color:#e6e8eb}
+.hunt-err{background:#432326;color:#f6d6d9;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-weight:600;font-size:15px}
+a.pcbtn{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;text-decoration:none;font-size:17px;font-weight:700;padding:12px;border-radius:12px;margin:10px 0 0;background:#2a2f36;color:#e6e8eb}
+a.pcbtn:active{background:#343a42}
 </style>
 </head>
 <body>
@@ -211,6 +243,18 @@ footer,footer a{color:#6b727c} a{color:#7fa9ec}
     <div id="hList"></div>
   </section>
 
+  <!-- PSA 10 HUNT LIST (data: psa10-hunt-list.json) -->
+  <section id="v-hunt" class="hide">
+    <h1>PSA 10 Hunt List <button class="sm sec" onclick="loadHunt()">↻</button></h1>
+    <div id="huntSummary"></div>
+    <div class="hunt-tools">
+      <div class="muted" id="huntUpd">Loading the latest list…</div>
+      <input id="huntSearch" type="search" placeholder="Search card or set…" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="renderHunt()">
+      <div class="chips" id="huntChips"></div>
+    </div>
+    <div id="huntList"></div>
+  </section>
+
   <footer>Inventory <span id="verTxt"></span> · <a href="#" onclick="logout();return false">Log out</a></footer>
 </div>
 
@@ -261,10 +305,11 @@ footer,footer a{color:#6b727c} a{color:#7fa9ec}
   <a href="#" data-v="scan" onclick="go('scan');return false"><i>📷</i>Scan</a>
   <a href="#" data-v="sell" onclick="go('sell');return false"><i>💵</i>Sell</a>
   <a href="#" data-v="sales" onclick="go('sales');return false"><i>🧾</i>Sales</a>
+  <a href="#" data-v="hunt" onclick="go('hunt');return false"><i>💎</i>PSA 10</a>
 </div>
 
 <script>
-var VERSION = '2.4.0';
+var VERSION = '2.5.0';
 var LIST_URL = 'https://spectrumoutfitters.github.io/inventory-scanner/list.html';
 var EXEC = 'https://script.google.com/macros/s/AKfycbzSA8CPJPQMDspoRCdxhfdEKRqwb88b0TyA0XFEeZ8boWCng5QWvSCAex12EAhNeQzIZg/exec';
 var PIN = '', D = null, mode = 'add', cur = null, code = '', idRes = null, scanner = null, busy = false, saleItem = null;
@@ -291,7 +336,7 @@ function login(){PIN=val('pin');if(!PIN)return;
   try{var c=localStorage.dash&&JSON.parse(localStorage.dash);if(c&&localStorage.pin===PIN){D=c;enter();}}catch(e){}
   refresh(false).then(function(){try{localStorage.pin=PIN}catch(e){}if($('app').classList.contains('hide'))enter()})
   .catch(function(e){if(/Wrong PIN|Too many/.test(e.message)){try{localStorage.removeItem('pin');localStorage.removeItem('dash')}catch(x){}show('app',false);show('pinView',true)}fail(e)})}
-function enter(){show('pinView',false);show('app',true);renderAll()}
+function enter(){show('pinView',false);show('app',true);renderAll();loadHunt()}
 function logout(){try{localStorage.removeItem('pin');localStorage.removeItem('dash')}catch(e){}location.reload()}
 var refreshing=null;
 function refresh(manual){if(refreshing)return refreshing;if(manual)msg('Refreshing…',true);
@@ -299,7 +344,7 @@ function refresh(manual){if(refreshing)return refreshing;if(manual)msg('Refreshi
   .catch(function(e){refreshing=null;throw e});return refreshing}
 function after(){return refresh(false).catch(function(){})}
 try{if(localStorage.pin){$('pin').value=localStorage.pin;login()}}catch(e){}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&PIN){after();checkUpdate()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&PIN){after();checkUpdate();loadHunt()}});
 
 /* ---------- update check ---------- */
 var newVer='';
@@ -309,9 +354,73 @@ function doUpdate(){location.replace(location.pathname+'?v='+encodeURIComponent(
 checkUpdate();setInterval(checkUpdate,10*60*1000);
 
 /* ---------- navigation ---------- */
-function go(v){['dash','inv','scan','sell','sales'].forEach(function(x){show('v-'+x,x===v)});
+function go(v){['dash','inv','scan','sell','sales','hunt'].forEach(function(x){show('v-'+x,x===v)});
   document.querySelectorAll('.tabbar a').forEach(function(a){a.classList.toggle('on',a.dataset.v===v)});
-  if(v!=='scan')stopCam();window.scrollTo(0,0)}
+  if(v!=='scan')stopCam();
+  if(v==='hunt'&&!$('app').classList.contains('hide'))loadHunt();
+  window.scrollTo(0,0)}
+
+/* ---------- PSA 10 hunt list (psa10-hunt-list.json) ---------- */
+var HUNT=null,huntErr='',huntTier='all',huntLoading=false,huntReq=0;
+var HUNT_TIERS={
+  'top-pick':{label:'Top pick',cls:'grn',price:'pos'},
+  'selective':{label:'Selective',cls:'blu',price:'pos'},
+  'watch':{label:'Watch',cls:'yel',price:'pos'},
+  'caution':{label:'Caution',cls:'yel',price:'warnp'},
+  'trap':{label:'Trap',cls:'red',price:'neg'}
+};
+var HUNT_FILTERS=[['all','All'],['top-pick','Top Picks'],['selective','Selective'],['skip','Traps & Caution']];
+function huntTierInfo(t){return HUNT_TIERS[t]||{label:t||'Note',cls:'',price:''}}
+function huntDate(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return s?String(s):'';
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return months[Number(m[2])-1]+' '+Number(m[3])+', '+m[1]}
+function huntNum(n){if(n==null||n==='')return '—';var x=Number(n);return isNaN(x)?String(n):x.toLocaleString('en-US')}
+function huntPop(c){if((c.pop10==null||c.pop10==='')&&(c.popTotal==null||c.popTotal===''))return 'No PSA pop';return 'Pop '+huntNum(c.pop10)+' / '+huntNum(c.popTotal)}
+function huntCount(id){var all=(HUNT.plays||[]).concat(HUNT.traps||[]);
+  if(id==='all')return all.length;
+  if(id==='skip')return all.filter(function(c){return c.tier==='trap'||c.tier==='caution'}).length;
+  return all.filter(function(c){return c.tier===id}).length}
+function huntFilters(){var f=HUNT_FILTERS.slice(),hasWatch=HUNT&&(HUNT.plays||[]).concat(HUNT.traps||[]).some(function(c){return c.tier==='watch'});
+  if(hasWatch)f.splice(3,0,['watch','Watch']);return f}
+function huntMatch(c,q){if(huntTier==='skip'){if(c.tier!=='trap'&&c.tier!=='caution')return false}
+  else if(huntTier!=='all'&&c.tier!==huntTier)return false;
+  if(!q)return true;return ((c.name||'')+' '+(c.set||'')+' '+(c.number||'')).toLowerCase().indexOf(q)>=0}
+function huntCard(c){var info=huntTierInfo(c.tier),setLine=[c.set,c.number].filter(Boolean).join(' · ');
+  return '<div class="card hc'+(HUNT_TIERS[c.tier]?' t-'+c.tier:'')+'"><div class="hunt-head"><div style="min-width:0;flex:1"><div class="big">'+esc(c.name||'Untitled')+'</div>'+
+    (setLine?'<div class="muted">'+esc(setLine)+'</div>':'')+'</div><span class="badge '+info.cls+'">'+esc(info.label)+'</span></div>'+
+    '<div class="hunt-g"><div><span>Raw</span><b>'+esc(c.rawPrice||'—')+'</b></div><div><span>PSA 10</span><b class="'+info.price+'">'+esc(c.psa10Price||'—')+'</b></div>'+
+    '<div><span>Gem rate</span><b>'+esc(c.gemRate||'—')+'</b></div><div><span>Volume</span><b>'+esc(c.volume||'—')+'</b></div></div>'+
+    '<div class="hunt-meta">PSA 9 '+esc(c.psa9Price||'—')+' · '+esc(huntPop(c))+'</div>'+
+    (c.note?'<div class="hunt-note">'+esc(c.note)+'</div>':'')+
+    (c.priceChartingUrl?'<a class="pcbtn" href="'+esc(c.priceChartingUrl)+'" target="_blank" rel="noopener noreferrer">PriceCharting ↗</a>':'')+'</div>'}
+function renderHunt(){var chips=huntFilters();
+  if(!chips.some(function(f){return f[0]===huntTier}))huntTier='all';
+  $('huntChips').innerHTML=chips.map(function(f){var n=HUNT?' '+huntCount(f[0]):'';
+    return '<span class="chip'+(f[0]===huntTier?' on':'')+'" data-t="'+f[0]+'">'+esc(f[1]+n)+'</span>'}).join('');
+  if(!HUNT){$('huntUpd').textContent=huntLoading?'Loading the latest list…':'';$('huntSummary').innerHTML='';
+    $('huntList').innerHTML=huntErr?'<div class="empty">'+esc(huntErr)+'</div><button class="sec" onclick="loadHunt()">Try again</button>':'<div class="empty">Loading the latest list…</div>';return}
+  var when=huntDate(HUNT.updatedAt),n=(HUNT.plays||[]).length+(HUNT.traps||[]).length;
+  $('huntUpd').textContent='Last updated '+(when||'—')+' · '+n+' card'+(n===1?'':'s')+(huntLoading?' · Updating…':'');
+  $('huntSummary').innerHTML=(huntErr?'<div class="hunt-err">'+esc(huntErr)+' Showing the last list that loaded.</div>':'')+
+    (HUNT.summary?'<div class="card hunt-sum"><div class="muted hunt-kicker">THIS WEEK</div><div class="hunt-note" style="margin:0">'+esc(HUNT.summary)+'</div></div>':'');
+  var q=val('huntSearch').toLowerCase();
+  var plays=(HUNT.plays||[]).filter(function(c){return huntMatch(c,q)});
+  var traps=(HUNT.traps||[]).filter(function(c){return huntMatch(c,q)});
+  var html='';
+  if(plays.length){if(huntTier==='all')html+='<div class="sec-h"><span>Plays</span></div>';html+=plays.map(huntCard).join('')}
+  if(traps.length){if(huntTier==='all')html+='<div class="sec-h"><span>Traps & caution</span></div>';html+=traps.map(huntCard).join('')}
+  if(!html){var empty=!(HUNT.plays||[]).length&&!(HUNT.traps||[]).length;
+    html='<div class="empty">'+(empty?'No hunt targets this week.':(q?'No cards match that search.':'Nothing in this filter.'))+'</div>'}
+  $('huntList').innerHTML=html}
+function loadHunt(){if($('app').classList.contains('hide'))return Promise.resolve();
+  var req=++huntReq;huntLoading=true;if(!HUNT)renderHunt();
+  return fetch('./psa10-hunt-list.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('Hunt list failed to load ('+r.status+').');return r.json()}).then(function(j){
+    if(req!==huntReq)return;
+    if(!j||!Array.isArray(j.plays)||!Array.isArray(j.traps))throw new Error('Hunt list file is missing plays or traps.');
+    HUNT=j;huntErr=''}).catch(function(e){if(req!==huntReq)return;
+    var m=e&&e.message||'';huntErr=/JSON|token|Unexpected/i.test(m)?'Hunt list file is not valid JSON.':(m||'Could not load the hunt list.')})
+    .then(function(){if(req!==huntReq)return;huntLoading=false;renderHunt()})}
+$('huntChips').onclick=function(e){var t=e.target.closest('[data-t]');if(!t)return;huntTier=t.dataset.t;renderHunt()};
 function closeSheet(id){show(id,false);document.body.style.overflow=''}
 function openSheet(id){show(id,true);document.body.style.overflow='hidden';var e=$(id).querySelector('.in');if(e){if(!e.querySelector('.backbar'))e.insertAdjacentHTML('afterbegin','<div class="backbar"><button onclick="closeSheet(\''+id+'\')">‹ Back</button></div>');e.scrollTop=0;requestAnimationFrame(function(){e.scrollTop=0});setTimeout(function(){e.scrollTop=0},60)}}
 
