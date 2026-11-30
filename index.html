@@ -147,6 +147,43 @@ footer,footer a{color:#6b727c} a{color:#7fa9ec}
 .hunt-err{background:#432326;color:#f6d6d9;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-weight:600;font-size:15px}
 a.pcbtn{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;text-decoration:none;font-size:17px;font-weight:700;padding:12px;border-radius:12px;margin:10px 0 0;background:#2a2f36;color:#e6e8eb}
 a.pcbtn:active{background:#343a42}
+@media(min-width:960px){#v-hunt{max-width:920px;margin-left:auto;margin-right:auto}}
+.score-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.score-g div{background:#15181c;border-radius:10px;padding:8px 10px;min-width:0}
+.score-g span{display:block;font-size:11px;font-weight:700;color:#9aa1ab;letter-spacing:.2px}
+.score-g b{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:2px;white-space:nowrap}
+@media(max-width:520px){
+  .score-g{gap:6px}
+  .score-g div{padding:8px 6px}
+  .score-g b{font-size:15px;letter-spacing:-.4px}
+}
+@media(max-width:360px){.score-g b{font-size:13px}}
+@media(min-width:800px){.score-g{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.verdict{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:15px;line-height:1.35}
+.verdict .badge{flex:0 0 auto;margin-top:1px}
+.misshead{font-size:12px;font-weight:800;letter-spacing:.3px;color:#9aa1ab;margin:10px 0 4px}
+.hunt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hunt-actions button{flex:1 1 calc(50% - 8px);width:auto;margin:0;padding:12px 8px;font-size:14px;min-height:48px;white-space:normal;line-height:1.2}
+.hunt-actions button.full{flex-basis:100%}
+@media(min-width:800px){.hunt-actions button,.hunt-actions button.full{flex:1 1 0}}
+a.ebay{color:#9ec0f0;font-weight:700;font-size:16px;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+.card.hc.vl.t-bought{border-left-color:#5aa874}
+.card.hc.vl.t-skipped{border-left-color:#c8606a}
+.card.hc.vl.t-watching{border-left-color:#5b8bd6}
+.seg.dec{margin-top:10px}
+.seg.dec button,.seg.stat button{font-size:13px;padding:8px 4px;min-height:48px;white-space:normal;line-height:1.15}
+.seg.dec button.on[data-dec="bought"],.seg.dec button.on[data-logdec="bought"]{background:#3f8a55;color:#fff}
+.seg.dec button.on[data-dec="skipped"],.seg.dec button.on[data-logdec="skipped"]{background:#b4505a;color:#fff}
+.track{background:#15181c;border-radius:12px;padding:10px;margin-top:10px}
+.track label{margin-top:8px}
+.track input,.track textarea{font-size:16px;padding:10px;margin:4px 0 0}
+.track textarea{min-height:72px}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.tagrow button{width:auto;flex:0 0 auto;margin:0;padding:8px 12px;font-size:14px;font-weight:600;border-radius:20px;min-height:40px;background:#2a2f36;color:#c9ced4}
+.tagrow button.on{background:#e6e8eb;color:#121417}
+.netline{font-size:18px;font-weight:800;padding:8px 10px;border-radius:10px;background:#121417;margin:8px 0}
+.row.top{align-items:flex-start}
+#huntImport{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 </style>
 </head>
 <body>
@@ -243,16 +280,19 @@ a.pcbtn:active{background:#343a42}
     <div id="hList"></div>
   </section>
 
-  <!-- PSA 10 HUNT LIST (data: psa10-hunt-list.json) -->
+  <!-- PSA 10 HUNT LIST (data: psa10-hunt-list.json, tracking: localStorage psa10Track) -->
   <section id="v-hunt" class="hide">
     <h1>PSA 10 Hunt List <button class="sm sec" onclick="loadHunt()">↻</button></h1>
+    <div id="huntScore"></div>
+    <div id="huntLog"></div>
     <div id="huntSummary"></div>
     <div class="hunt-tools">
       <div class="muted" id="huntUpd">Loading the latest list…</div>
-      <input id="huntSearch" type="search" placeholder="Search card or set…" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="renderHunt()">
+      <input id="huntSearch" type="search" placeholder="Search card, set, or seller…" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="renderHunt()">
       <div class="chips" id="huntChips"></div>
     </div>
     <div id="huntList"></div>
+    <input id="huntImport" type="file" accept="application/json,.json" aria-label="Import tracking backup">
   </section>
 
   <footer>Inventory <span id="verTxt"></span> · <a href="#" onclick="logout();return false">Log out</a></footer>
@@ -309,7 +349,7 @@ a.pcbtn:active{background:#343a42}
 </div>
 
 <script>
-var VERSION = '2.5.0';
+var VERSION = '2.6.0';
 var LIST_URL = 'https://spectrumoutfitters.github.io/inventory-scanner/list.html';
 var EXEC = 'https://script.google.com/macros/s/AKfycbzSA8CPJPQMDspoRCdxhfdEKRqwb88b0TyA0XFEeZ8boWCng5QWvSCAex12EAhNeQzIZg/exec';
 var PIN = '', D = null, mode = 'add', cur = null, code = '', idRes = null, scanner = null, busy = false, saleItem = null;
@@ -360,8 +400,9 @@ function go(v){['dash','inv','scan','sell','sales','hunt'].forEach(function(x){s
   if(v==='hunt'&&!$('app').classList.contains('hide'))loadHunt();
   window.scrollTo(0,0)}
 
-/* ---------- PSA 10 hunt list (psa10-hunt-list.json) ---------- */
+/* ---------- PSA 10 hunt list (psa10-hunt-list.json + local tracking) ---------- */
 var HUNT=null,huntErr='',huntTier='all',huntLoading=false,huntReq=0;
+var HUNT_TRACK_KEY='psa10Track',huntStateCache=null,huntSaveWarned=false,huntLogOpen=false,huntLogDraft=null;
 var HUNT_TIERS={
   'top-pick':{label:'Top pick',cls:'grn',price:'pos'},
   'selective':{label:'Selective',cls:'blu',price:'pos'},
@@ -369,21 +410,252 @@ var HUNT_TIERS={
   'caution':{label:'Caution',cls:'yel',price:'warnp'},
   'trap':{label:'Trap',cls:'red',price:'neg'}
 };
-var HUNT_FILTERS=[['all','All'],['top-pick','Top Picks'],['selective','Selective'],['skip','Traps & Caution']];
+var HUNT_TAGS=[['nailed','Nailed it'],['surface','Hidden surface flaw'],['corner','Corner whitening'],['centering','Centering missed'],['edge','Edge wear'],['photo','Photo was misleading']];
+var HUNT_SKIPS=[['pricey','Too pricey'],['photos','Didn\'t like photos'],['sold','Already sold'],['own','Already own']];
+var HUNT_STATUSES=[['raw','Bought (Raw)'],['sent','Sent to PSA'],['graded','Graded']];
+var HUNT_OUTCOMES=[['psa10','PSA 10'],['psa9','PSA 9'],['psa8','PSA 8'],['psa7','PSA 7 or lower'],['na','N/A / Returned']];
 function huntTierInfo(t){return HUNT_TIERS[t]||{label:t||'Note',cls:'',price:''}}
 function huntDate(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return s?String(s):'';
   var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return months[Number(m[2])-1]+' '+Number(m[3])+', '+m[1]}
 function huntNum(n){if(n==null||n==='')return '—';var x=Number(n);return isNaN(x)?String(n):x.toLocaleString('en-US')}
 function huntPop(c){if((c.pop10==null||c.pop10==='')&&(c.popTotal==null||c.popTotal===''))return 'No PSA pop';return 'Pop '+huntNum(c.pop10)+' / '+huntNum(c.popTotal)}
-function huntCount(id){var all=(HUNT.plays||[]).concat(HUNT.traps||[]);
-  if(id==='all')return all.length;
-  if(id==='skip')return all.filter(function(c){return c.tier==='trap'||c.tier==='caution'}).length;
+function huntLabel(list,id){for(var i=0;i<list.length;i++) if(list[i][0]===id) return list[i][1]; return id?String(id):''}
+function huntKnownOutcome(id){return HUNT_OUTCOMES.some(function(o){return o[0]===id})}
+function huntMoneyNum(v){
+  if(typeof v==='number') return isFinite(v)?Math.round(v*100)/100:null;
+  if(v==null) return null;
+  var s=String(v).trim(); if(!s) return null;
+  s=s.replace(/[$,\s]/g,'').replace(/[−]/g,'-');
+  var n=parseFloat(s); return isNaN(n)?null:Math.round(n*100)/100}
+function huntTrimMoney(n){var x=Math.round(Number(n)*100)/100; return isFinite(x)?x.toFixed(2):''}
+function huntSafeUrl(u){var s=String(u||'').trim();
+  if(/^\/\//.test(s)) s='https:'+s; else if(/^(www\.)?ebay\./i.test(s)) s='https://'+s;
+  return /^https?:\/\//i.test(s)?s:''}
+function huntItemIdFromUrl(url){var s=String(url||'');
+  var m=s.match(/\/itm\/(?:[^/?#]*\/)?(\d{9,14})(?:[/?#]|$)/); if(m) return m[1];
+  m=s.match(/[?&](?:item|iid|itemid)=(\d{9,14})(?:&|$)/i); return m?m[1]:''}
+function huntState(){
+  if(huntStateCache) return huntStateCache;
+  var blank={v:1, decisions:{}, custom:[]};
+  try{var raw=localStorage.getItem(HUNT_TRACK_KEY);
+    if(!raw){huntStateCache=blank; return huntStateCache}
+    var j=JSON.parse(raw);
+    if(!j||typeof j!=='object'||Array.isArray(j)) throw new Error('bad');
+    if(!j.decisions||typeof j.decisions!=='object'||Array.isArray(j.decisions)) j.decisions={};
+    if(!Array.isArray(j.custom)) j.custom=[];
+    j.v=1; huntStateCache=j}catch(e){huntStateCache=blank}
+  return huntStateCache}
+function huntSave(){try{localStorage.setItem(HUNT_TRACK_KEY, JSON.stringify(huntState()))}
+  catch(e){if(!huntSaveWarned){huntSaveWarned=true; msg('Could not save tracking on this device.', false)}}}
+function huntBlankDecision(){return {decision:'watching', pricePaid:'', gradingCost:'', trackStatus:'raw', outcome:'', soldValue:'', tags:[], note:'', skipReason:'', updatedAt:''}}
+function huntChoice(d){var v=d&&String(d.decision||'').toLowerCase();
+  if(v==='bought') return 'bought'; if(v==='skipped'||v==='skip'||v==='not bought') return 'skipped'; return 'watching'}
+function huntTags(d){return d&&Array.isArray(d.tags)?d.tags:[]}
+function huntKeys(l){var keys=[], item=l&&String(l.itemId||'').trim(), id=l&&String(l.id||'').trim();
+  if(item) keys.push('item:'+item); if(id&&keys.indexOf('id:'+id)<0) keys.push('id:'+id); return keys}
+function huntTrackKey(l){var keys=huntKeys(l); return keys.length?keys[0]:''}
+function huntNormListing(raw, source){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)) return null;
+  var itemId=String(raw.itemId||'').trim();
+  var cardName=String(raw.cardName||raw.name||'').trim();
+  var title=String(raw.title||'').trim()||cardName;
+  var id=String(raw.id||'').trim()||itemId;
+  if(!id&&!cardName&&!title) return null;
+  if(!id) id='row-'+(cardName||title).toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'');
+  return {id:id, playId:String(raw.playId||''), cardName:cardName, set:String(raw.set||''), cardNumber:String(raw.cardNumber||raw.number||''),
+    itemId:itemId, title:title||'Listing', url:huntSafeUrl(raw.url), price:raw.price, shipping:raw.shipping,
+    totalPrice:(raw.totalPrice!=null&&raw.totalPrice!=='')?raw.totalPrice:raw.price, seller:String(raw.seller||''), sellerFeedback:String(raw.sellerFeedback||''),
+    condition:String(raw.condition||''), returns:String(raw.returns||''), screeningNotes:String(raw.screeningNotes||raw.note||''),
+    checkedAt:String(raw.checkedAt||''), confidence:String(raw.confidence||'').toLowerCase(), source:source||'catalog'}}
+function huntSnap(l){return {id:l.id, playId:l.playId||'', cardName:l.cardName||'', set:l.set||'', cardNumber:l.cardNumber||'', itemId:l.itemId||'', title:l.title||'', url:l.url||'', price:l.price, shipping:l.shipping, totalPrice:l.totalPrice, seller:l.seller||'', sellerFeedback:l.sellerFeedback||'', condition:l.condition||'', returns:l.returns||'', screeningNotes:l.screeningNotes||'', checkedAt:l.checkedAt||'', confidence:l.confidence||''}}
+function huntMergedListings(){
+  var out=[], seen={};
+  function add(raw, source){var l=huntNormListing(raw, source); if(!l) return; var keys=huntKeys(l); if(!keys.length) return;
+    for(var i=0;i<keys.length;i++) if(seen[keys[i]]) return; keys.forEach(function(k){seen[k]=1}); out.push(l)}
+  var catalog=(HUNT&&Array.isArray(HUNT.vettedListings))?HUNT.vettedListings:[];
+  catalog.forEach(function(l){add(l,'catalog')});
+  (huntState().custom||[]).forEach(function(l){add(l,'custom')});
+  var dec=huntState().decisions||{};
+  Object.keys(dec).forEach(function(k){if(seen[k]) return; var d=dec[k];
+    if(!d||typeof d!=='object') return; var choice=huntChoice(d); if(choice!=='bought'&&choice!=='skipped') return; if(!d.snap) return; add(d.snap,'history')});
+  return out}
+function huntListingByKey(key){var rows=huntMergedListings(); for(var i=0;i<rows.length;i++) if(huntKeys(rows[i]).indexOf(key)>=0) return rows[i]; return null}
+function huntCatalogHas(key){var list=(HUNT&&Array.isArray(HUNT.vettedListings))?HUNT.vettedListings:[];
+  for(var i=0;i<list.length;i++){var n=huntNormListing(list[i],'catalog'); if(n&&huntKeys(n).indexOf(key)>=0) return true} return false}
+function huntStoredDecision(l){var s=huntState().decisions, keys=huntKeys(l);
+  for(var i=0;i<keys.length;i++){var d=s[keys[i]]; if(d&&typeof d==='object'&&!Array.isArray(d)) return {key:keys[i], d:d}}
+  return {key:huntTrackKey(l), d:null}}
+function huntDecision(l){var found=huntStoredDecision(l); return found.d||huntBlankDecision()}
+function huntEnsure(l){var primary=huntTrackKey(l); if(!primary) return huntBlankDecision(); var s=huntState(), found=huntStoredDecision(l), d=found.d;
+  if(!d){d=huntBlankDecision(); s.decisions[primary]=d}
+  else if(found.key!==primary){s.decisions[primary]=d; delete s.decisions[found.key]}
+  if(!Array.isArray(d.tags)) d.tags=[]; d.snap=huntSnap(l); return d}
+function huntRekey(){var s=huntState(), changed=false;
+  huntMergedListings().forEach(function(l){var primary=huntTrackKey(l), keys=huntKeys(l), foundKey=''; if(!primary) return;
+    for(var i=0;i<keys.length;i++) if(s.decisions[keys[i]]){foundKey=keys[i]; break}
+    if(foundKey&&foundKey!==primary){s.decisions[primary]=s.decisions[foundKey]; delete s.decisions[foundKey]; changed=true}});
+  if(changed) huntSave()}
+function huntListingTier(l){if(!HUNT) return ''; var all=(HUNT.plays||[]).concat(HUNT.traps||[]);
+  for(var i=0;i<all.length;i++){var p=all[i]; if(l.playId&&(l.playId===p.name||l.playId===(p.name+'|'+p.set+'|'+p.number))) return p.tier||''}
+  for(i=0;i<all.length;i++){p=all[i]; if(l.cardName&&p.name===l.cardName&&(!l.set||!p.set||p.set===l.set)) return p.tier||''} return ''}
+function huntListingMatch(l,q){if(!q) return true;
+  return [l.cardName,l.set,l.cardNumber,l.title,l.seller,l.itemId,l.screeningNotes,l.id].join(' ').toLowerCase().indexOf(q)>=0}
+function huntVisibleListings(){var q=($('huntSearch')?val('huntSearch'):'').toLowerCase();
+  return huntMergedListings().filter(function(l){
+    if(huntTier==='vetted'||huntTier==='all') return huntListingMatch(l,q);
+    var tier=huntListingTier(l);
+    if(huntTier==='skip'){if(tier!=='trap'&&tier!=='caution') return false}
+    else if(tier!==huntTier) return false;
+    return huntListingMatch(l,q)})}
+function huntCount(id){if(id==='vetted') return huntMergedListings().length;
+  var all=(HUNT&&HUNT.plays||[]).concat(HUNT&&HUNT.traps||[]);
+  if(id==='all') return all.length;
+  if(id==='skip') return all.filter(function(c){return c.tier==='trap'||c.tier==='caution'}).length;
   return all.filter(function(c){return c.tier===id}).length}
-function huntFilters(){var f=HUNT_FILTERS.slice(),hasWatch=HUNT&&(HUNT.plays||[]).concat(HUNT.traps||[]).some(function(c){return c.tier==='watch'});
-  if(hasWatch)f.splice(3,0,['watch','Watch']);return f}
-function huntMatch(c,q){if(huntTier==='skip'){if(c.tier!=='trap'&&c.tier!=='caution')return false}
-  else if(huntTier!=='all'&&c.tier!==huntTier)return false;
-  if(!q)return true;return ((c.name||'')+' '+(c.set||'')+' '+(c.number||'')).toLowerCase().indexOf(q)>=0}
+function huntFilters(){var f=[['all','All'],['vetted','Vetted'],['top-pick','Top Picks'],['selective','Selective']];
+  var hasWatch=HUNT&&(HUNT.plays||[]).concat(HUNT.traps||[]).some(function(c){return c.tier==='watch'});
+  if(hasWatch) f.push(['watch','Watch']); f.push(['skip','Traps & Caution']); return f}
+function huntMatch(c,q){if(huntTier==='vetted') return false;
+  if(huntTier==='skip'){if(c.tier!=='trap'&&c.tier!=='caution') return false}
+  else if(huntTier!=='all'&&c.tier!==huntTier) return false;
+  if(!q) return true; return ((c.name||'')+' '+(c.set||'')+' '+(c.number||'')).toLowerCase().indexOf(q)>=0}
+function huntStats(){var bought=0, skipped=0, graded=0, tens=0, net=0, netN=0, misses={};
+  huntMergedListings().forEach(function(l){var d=huntDecision(l), choice=huntChoice(d);
+    if(choice==='bought') bought++; else if(choice==='skipped') skipped++;
+    if(choice!=='bought') return;
+    var status=d.trackStatus==='sent'||d.trackStatus==='graded'?d.trackStatus:'raw';
+    var outcome=String(d.outcome||'');
+    if(status==='graded'&&huntKnownOutcome(outcome)){graded++;
+      if(outcome==='psa10') tens++; else huntTags(d).forEach(function(t){if(t&&t!=='nailed') misses[t]=(misses[t]||0)+1})}
+    var blank=d.soldValue==null||String(d.soldValue).trim()==='';
+    var sold=blank?null:huntMoneyNum(d.soldValue);
+    if(sold!=null){net+=sold-(huntMoneyNum(d.pricePaid)||0)-(huntMoneyNum(d.gradingCost)||0); netN++}});
+  return {vetted:huntMergedListings().length, bought:bought, skipped:skipped, graded:graded, tens:tens, rate:graded?tens/graded*100:null, net:Math.round(net*100)/100, netN:netN, misses:misses}}
+function huntMissRows(misses){return Object.keys(misses||{}).map(function(k){return {id:k, n:misses[k], label:huntLabel(HUNT_TAGS,k)||k}})
+  .sort(function(a,b){return b.n-a.n||a.label.localeCompare(b.label)})}
+function huntRateText(rate){if(rate==null||isNaN(rate)) return '—'; var r=Math.round(rate*10)/10;
+  return (Math.abs(r-Math.round(r))<0.001?String(Math.round(r)):r.toFixed(1))+'%'}
+function huntVerdict(st){if(!st.graded) return {cls:'', label:'No grades yet', detail:'Hit rate shows up after a bought card comes back from PSA.'};
+  var rateText=huntRateText(st.rate), ratio=st.tens+' of '+st.graded+' graded '+(st.graded===1?'buy is a PSA 10.':'buys are PSA 10.');
+  if(st.graded<3) return {cls:'yel', label:'Early read', detail:rateText+' so far. '+ratio+' A few more grades before judging the screen.'};
+  if(st.rate>=50) return {cls:'grn', label:'Sharp', detail:rateText+' hit rate. '+ratio+' Screening is finding real 10s.'};
+  if(st.rate>=30) return {cls:'grn', label:'Useful', detail:rateText+' hit rate. '+ratio+' Ahead of a blind submit.'};
+  if(st.rate>=15) return {cls:'yel', label:'Mixed', detail:rateText+' hit rate. '+ratio+' Review the miss tags and tighten the photo checks.'};
+  return {cls:'red', label:'Recalibrate', detail:rateText+' hit rate. '+ratio+' Weight the miss reasons before the next buy.'}}
+function huntScoreHtml(){var st=huntStats(), v=huntVerdict(st);
+  var rateCls=st.rate==null?'':(st.rate>=30?'pos':st.rate>=15?'warnp':'neg');
+  var netHtml=st.netN?'<b class="'+(st.net>=0?'pos':'neg')+'">'+money(st.net)+'</b>':'<b>—</b>';
+  var netNote=st.netN?(st.netN+' buy'+(st.netN===1?'':'s')+' with a sold or estimated value'):'Net starts once a buy has a sold or estimated value';
+  var html='<div class="card score"><div class="muted hunt-kicker">ALGORITHM SCORECARD</div><div class="score-g">'+
+    '<div><span>Vetted</span><b>'+st.vetted+'</b></div><div><span>Bought</span><b>'+st.bought+'</b></div><div><span>Skipped</span><b>'+st.skipped+'</b></div>'+
+    '<div><span>Graded</span><b>'+st.graded+'</b></div><div><span>PSA 10 hit rate</span><b class="'+rateCls+'">'+huntRateText(st.rate)+'</b></div>'+
+    '<div><span>Net P&L</span>'+netHtml+'</div></div>'+
+    '<div class="verdict"><span class="badge '+v.cls+'">Verdict · '+esc(v.label)+'</span><span>'+esc(v.detail)+'</span></div>'+
+    '<div class="hunt-meta">Hit rate is PSA 10s ÷ graded buys. '+esc(netNote)+'. Tracking stays on this device when the weekly list updates.</div>';
+  var missN=st.graded-st.tens;
+  if(missN>0){var rows=huntMissRows(st.misses);
+    html+='<div class="misshead">Top miss reasons</div>';
+    html+=rows.length?'<div class="tagrow">'+rows.map(function(r){return '<span class="badge">'+esc(r.label)+' · '+r.n+'</span>'}).join('')+'</div>':'<div class="hunt-meta">No tags on the misses yet. Add one on the card so the next screen can avoid it.</div>'}
+  html+='<div class="hunt-actions"><button type="button" class="green full" data-act="log">'+(huntLogOpen?'Close log form':'+ Log Purchase / Listing')+'</button>'+
+    '<button type="button" class="sec full" data-act="copy-report">Copy Learning Report</button>'+
+    '<button type="button" class="sec" data-act="export">Export JSON</button><button type="button" class="sec" data-act="import">Import JSON</button></div></div>';
+  return html}
+function huntPaintScore(){if($('huntScore')) $('huntScore').innerHTML=huntScoreHtml()}
+function huntBlankDraft(){return {cardName:'', set:'', cardNumber:'', url:'', price:'', shipping:'', total:'', totalTouched:false, seller:'', sellerFeedback:'', condition:'Raw', notes:'', decision:'bought'}}
+function huntSegBtn(attrs, label, on){return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'" '+attrs+'>'+esc(label)+'</button>'}
+function huntLogField(key, label, value, placeholder, extra){
+  return '<label>'+label+'</label><input data-log="'+key+'" value="'+esc(value||'')+'"'+(placeholder?' placeholder="'+esc(placeholder)+'"':'')+(extra?' '+extra:'')+'>'}
+function huntLogHtml(){var d=huntLogDraft||huntBlankDraft();
+  var html='<div class="card logform"><div class="muted hunt-kicker">LOG A PURCHASE OR LISTING</div>';
+  html+=huntLogField('cardName','Card name',d.cardName,'Mudkip #19 Holo','autocomplete="off"');
+  html+='<div class="row top"><div>'+huntLogField('set','Set',d.set,'Celebrations','autocomplete="off"')+'</div><div>'+huntLogField('cardNumber','Card #',d.cardNumber,'011/025','autocomplete="off"')+'</div></div>';
+  html+=huntLogField('url','eBay link',d.url,'https://www.ebay.com/itm/…','inputmode="url" autocomplete="off"');
+  html+='<div class="row top"><div>'+huntLogField('price','Price ($)',d.price,'8.50','inputmode="decimal"')+'</div><div>'+huntLogField('shipping','Shipping ($)',d.shipping,'0.00','inputmode="decimal"')+'</div></div>';
+  html+=huntLogField('total','Total ($)',d.total,'Auto from price + shipping','inputmode="decimal"');
+  html+='<div class="row top"><div>'+huntLogField('seller','Seller',d.seller,'','autocomplete="off"')+'</div><div>'+huntLogField('sellerFeedback','Feedback',d.sellerFeedback,'99.8% (1,200)','autocomplete="off"')+'</div></div>';
+  html+=huntLogField('condition','Condition',d.condition,'Raw','autocomplete="off"');
+  html+='<label>Notes</label><textarea data-log="notes" rows="2" placeholder="Why this copy, or what chat said">'+esc(d.notes||'')+'</textarea>';
+  html+='<label>What did you do?</label><div class="seg dec">'+
+    huntSegBtn('data-logdec="bought"','Bought',d.decision==='bought')+
+    huntSegBtn('data-logdec="skipped"','Not Bought (Skipped)',d.decision==='skipped')+
+    huntSegBtn('data-logdec="watching"','Watching',d.decision!=='bought'&&d.decision!=='skipped')+'</div>';
+  html+='<div class="hunt-meta">Saved on this device only. Replacing the weekly list will not erase it.</div>';
+  html+='<button type="button" class="green" data-act="log-save">'+(d.decision==='bought'?'Save purchase':'Save listing')+'</button>';
+  html+='<button type="button" class="sec" data-act="log-cancel">Cancel</button></div>';
+  return html}
+function huntPaintLog(){if($('huntLog')) $('huntLog').innerHTML=huntLogOpen?huntLogHtml():''}
+function huntLogOnInput(e){var f=e.target.dataset.log; if(!f) return; if(!huntLogDraft) huntLogDraft=huntBlankDraft();
+  huntLogDraft[f]=e.target.value; if(f==='total') huntLogDraft.totalTouched=true;
+  if((f==='price'||f==='shipping')&&!huntLogDraft.totalTouched){
+    var p=huntMoneyNum(huntLogDraft.price), sh=String(huntLogDraft.shipping||'').trim()===''?null:huntMoneyNum(huntLogDraft.shipping);
+    if(p!=null||sh!=null){huntLogDraft.total=huntTrimMoney((p||0)+(sh||0));
+      var el=e.target.closest('.logform')&&e.target.closest('.logform').querySelector('[data-log="total"]');
+      if(el&&document.activeElement!==el) el.value=huntLogDraft.total}}}
+function huntMoneyField(key, field, label, value, placeholder){
+  return '<label>'+label+'</label><input data-key="'+esc(key)+'" data-field="'+field+'" inputmode="decimal" autocomplete="off" value="'+esc(value==null?'':value)+'"'+(placeholder?' placeholder="'+esc(placeholder)+'"':'')+'>'}
+function huntNetHtml(d){var paid=huntMoneyNum(d.pricePaid)||0, grade=huntMoneyNum(d.gradingCost)||0;
+  var blank=d.soldValue==null||String(d.soldValue).trim()===''; var sold=blank?null:huntMoneyNum(d.soldValue);
+  if(sold==null) return '<div class="netline" data-net="1"><span class="muted">Net P&L</span> — <span class="muted">add sold / est. value</span></div>';
+  var net=Math.round((sold-paid-grade)*100)/100;
+  return '<div class="netline '+(net>=0?'pos':'neg')+'" data-net="1">Net P&L '+money(net)+'<div class="muted" style="font-size:13px;font-weight:600;margin-top:2px">'+money(sold)+' − '+money(paid)+' − '+money(grade)+'</div></div>'}
+function huntBoughtPanel(key, d){var status=d.trackStatus==='sent'||d.trackStatus==='graded'?d.trackStatus:'raw';
+  var html='<div class="track"><div class="row top"><div>'+huntMoneyField(key,'pricePaid','Price paid ($)',d.pricePaid,'0.00')+'</div><div>'+huntMoneyField(key,'gradingCost','Grading cost ($)',d.gradingCost,'22')+'</div></div>';
+  html+='<label>Status</label><div class="seg stat">';
+  HUNT_STATUSES.forEach(function(s){html+=huntSegBtn('data-status="'+s[0]+'" data-key="'+esc(key)+'"', s[1], status===s[0])});
+  html+='</div>';
+  if(status==='graded'){html+='<label>Final outcome</label><div class="tagrow">';
+    HUNT_OUTCOMES.forEach(function(o){html+=huntSegBtn('data-outcome="'+o[0]+'" data-key="'+esc(key)+'"', o[1], d.outcome===o[0])});
+    html+='</div>'}
+  html+=huntMoneyField(key,'soldValue','Sold / est. value ($)',d.soldValue,'0.00');
+  html+=huntNetHtml(d);
+  html+='<label>Learning tag / notes</label><div class="tagrow">';
+  var tags=huntTags(d);
+  HUNT_TAGS.forEach(function(t){html+=huntSegBtn('data-tag="'+t[0]+'" data-key="'+esc(key)+'"', t[1], tags.indexOf(t[0])>=0)});
+  html+='</div><textarea data-key="'+esc(key)+'" data-field="note" rows="2" placeholder="What should the next screen catch?">'+esc(d.note||'')+'</textarea></div>';
+  return html}
+function huntSkipPanel(key, d){var html='<div class="track"><label>Why not? (optional)</label><div class="tagrow">';
+  HUNT_SKIPS.forEach(function(s){html+=huntSegBtn('data-skip="'+s[0]+'" data-key="'+esc(key)+'"', s[1], d.skipReason===s[0])});
+  return html+'</div></div>'}
+function huntPriceLabel(n){var v=huntMoneyNum(n); return v==null?'—':money(v)}
+function huntListingCard(l){var d=huntDecision(l), key=huntTrackKey(l), decision=huntChoice(d);
+  var info=decision==='bought'?{label:'Bought',cls:'grn'}:decision==='skipped'?{label:'Not bought',cls:'red'}:{label:'Watching',cls:''};
+  var conf=l.confidence==='high'?{label:'High confidence',cls:'grn'}:l.confidence==='medium'?{label:'Medium confidence',cls:'yel'}:l.confidence==='low'?{label:'Low confidence',cls:'red'}:null;
+  var name=l.cardName||l.title||'Listing', setLine=[l.set,l.cardNumber].filter(Boolean).join(' · ');
+  var shipKnown=!(l.shipping==null||l.shipping==='');
+  var bits=[];
+  if(l.condition) bits.push(l.condition);
+  if(l.returns) bits.push('Returns: '+l.returns);
+  if(!shipKnown) bits.push('Shipping not listed');
+  else if(huntMoneyNum(l.shipping)===0) bits.push('Free shipping');
+  else bits.push('Shipping '+money(huntMoneyNum(l.shipping)));
+  var itemPrice=huntMoneyNum(l.price), total=huntMoneyNum(l.totalPrice);
+  if(itemPrice!=null&&total!=null&&itemPrice!==total) bits.unshift('Item '+money(itemPrice));
+  if(l.itemId) bits.push('Item '+l.itemId);
+  var title=l.title||name;
+  var titleHtml=l.url?'<a class="ebay" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>':'<div class="ebay">'+esc(title)+'</div>';
+  var html='<div class="card hc vl t-'+decision+'"><div class="hunt-head"><div style="min-width:0;flex:1"><div class="big">'+esc(name)+'</div>'+
+    (setLine?'<div class="muted">'+esc(setLine)+'</div>':'')+'</div><span class="badge '+info.cls+'">'+esc(info.label)+'</span></div>';
+  html+='<div style="margin-top:6px">'+titleHtml+'</div>';
+  html+='<div class="hunt-g"><div><span>'+(total!=null?'Total':'Price')+'</span><b>'+huntPriceLabel(total!=null?l.totalPrice:l.price)+'</b></div>'+
+    '<div><span>Seller</span><b>'+(l.seller?esc(l.seller):'—')+'</b></div><div><span>Feedback</span><b>'+(l.sellerFeedback?esc(l.sellerFeedback):'—')+'</b></div>'+
+    '<div><span>Checked</span><b>'+esc(huntDate(l.checkedAt)||'—')+'</b></div></div>';
+  if(bits.length) html+='<div class="hunt-meta">'+esc(bits.join(' · '))+'</div>';
+  if(conf||l.source==='custom'||l.source==='history'){html+='<div style="margin-top:6px">';
+    if(conf) html+='<span class="badge '+conf.cls+'">'+esc(conf.label)+'</span>';
+    if(l.source==='custom') html+='<span class="badge blu">Logged</span>';
+    if(l.source==='history') html+='<span class="badge yel">Kept from your tracking</span>';
+    html+='</div>'}
+  if(l.screeningNotes) html+='<div class="hunt-note">'+esc(l.screeningNotes)+'</div>';
+  if(l.url) html+='<a class="pcbtn" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+( /\/sch\//.test(l.url)?'Search eBay ↗':'View on eBay ↗')+'</a>';
+  html+='<div class="seg dec">'+
+    huntSegBtn('data-dec="bought" data-key="'+esc(key)+'"','Bought',decision==='bought')+
+    huntSegBtn('data-dec="skipped" data-key="'+esc(key)+'"','Not Bought (Skipped)',decision==='skipped')+
+    huntSegBtn('data-dec="watching" data-key="'+esc(key)+'"','Watching',decision==='watching')+'</div>';
+  if(decision==='bought') html+=huntBoughtPanel(key,d);
+  if(decision==='skipped') html+=huntSkipPanel(key,d);
+  if(l.source==='custom') html+='<button type="button" class="sec" data-act="remove-log" data-key="'+esc(key)+'">Remove this log</button>';
+  return html+'</div>'}
+function huntListingsBlock(rows){return '<div class="sec-h"><span>Vetted eBay listings</span></div>'+rows.map(huntListingCard).join('')}
 function huntCard(c){var info=huntTierInfo(c.tier),setLine=[c.set,c.number].filter(Boolean).join(' · ');
   return '<div class="card hc'+(HUNT_TIERS[c.tier]?' t-'+c.tier:'')+'"><div class="hunt-head"><div style="min-width:0;flex:1"><div class="big">'+esc(c.name||'Untitled')+'</div>'+
     (setLine?'<div class="muted">'+esc(setLine)+'</div>':'')+'</div><span class="badge '+info.cls+'">'+esc(info.label)+'</span></div>'+
@@ -392,35 +664,155 @@ function huntCard(c){var info=huntTierInfo(c.tier),setLine=[c.set,c.number].filt
     '<div class="hunt-meta">PSA 9 '+esc(c.psa9Price||'—')+' · '+esc(huntPop(c))+'</div>'+
     (c.note?'<div class="hunt-note">'+esc(c.note)+'</div>':'')+
     (c.priceChartingUrl?'<a class="pcbtn" href="'+esc(c.priceChartingUrl)+'" target="_blank" rel="noopener noreferrer">PriceCharting ↗</a>':'')+'</div>'}
-function renderHunt(){var chips=huntFilters();
-  if(!chips.some(function(f){return f[0]===huntTier}))huntTier='all';
-  $('huntChips').innerHTML=chips.map(function(f){var n=HUNT?' '+huntCount(f[0]):'';
+function renderHunt(){huntRekey(); var chips=huntFilters();
+  if(!chips.some(function(f){return f[0]===huntTier})) huntTier='all';
+  $('huntChips').innerHTML=chips.map(function(f){var n=(HUNT||(f[0]==='vetted'&&huntCount('vetted')))?' '+huntCount(f[0]):'';
     return '<span class="chip'+(f[0]===huntTier?' on':'')+'" data-t="'+f[0]+'">'+esc(f[1]+n)+'</span>'}).join('');
-  if(!HUNT){$('huntUpd').textContent=huntLoading?'Loading the latest list…':'';$('huntSummary').innerHTML='';
-    $('huntList').innerHTML=huntErr?'<div class="empty">'+esc(huntErr)+'</div><button class="sec" onclick="loadHunt()">Try again</button>':'<div class="empty">Loading the latest list…</div>';return}
-  var when=huntDate(HUNT.updatedAt),n=(HUNT.plays||[]).length+(HUNT.traps||[]).length;
-  $('huntUpd').textContent='Last updated '+(when||'—')+' · '+n+' card'+(n===1?'':'s')+(huntLoading?' · Updating…':'');
+  huntPaintScore(); huntPaintLog();
+  if(!HUNT){$('huntUpd').textContent=huntLoading?'Loading the latest list…':''; $('huntSummary').innerHTML='';
+    var early=huntVisibleListings(), earlyHtml=huntErr?'<div class="hunt-err">'+esc(huntErr)+'</div>':'';
+    if(early.length) earlyHtml+=huntListingsBlock(early);
+    else if(!huntErr) earlyHtml='<div class="empty">'+(huntLoading?'Loading the latest list…':'The hunt list has not loaded yet.')+'</div>';
+    if(huntErr) earlyHtml+='<button type="button" class="sec" onclick="loadHunt()">Try again</button>';
+    $('huntList').innerHTML=earlyHtml; return}
+  var when=huntDate(HUNT.updatedAt), cardN=(HUNT.plays||[]).length+(HUNT.traps||[]).length, listN=huntMergedListings().length;
+  $('huntUpd').textContent='Last updated '+(when||'—')+' · '+cardN+' card'+(cardN===1?'':'s')+' · '+listN+' vetted'+(huntLoading?' · Updating…':'');
   $('huntSummary').innerHTML=(huntErr?'<div class="hunt-err">'+esc(huntErr)+' Showing the last list that loaded.</div>':'')+
     (HUNT.summary?'<div class="card hunt-sum"><div class="muted hunt-kicker">THIS WEEK</div><div class="hunt-note" style="margin:0">'+esc(HUNT.summary)+'</div></div>':'');
-  var q=val('huntSearch').toLowerCase();
-  var plays=(HUNT.plays||[]).filter(function(c){return huntMatch(c,q)});
-  var traps=(HUNT.traps||[]).filter(function(c){return huntMatch(c,q)});
-  var html='';
-  if(plays.length){if(huntTier==='all')html+='<div class="sec-h"><span>Plays</span></div>';html+=plays.map(huntCard).join('')}
-  if(traps.length){if(huntTier==='all')html+='<div class="sec-h"><span>Traps & caution</span></div>';html+=traps.map(huntCard).join('')}
-  if(!html){var empty=!(HUNT.plays||[]).length&&!(HUNT.traps||[]).length;
+  var q=val('huntSearch').toLowerCase(), vetted=huntVisibleListings(), allListings=huntMergedListings(), html='';
+  if((huntTier==='all'||huntTier==='vetted')&&!allListings.length&&!q) html+='<div class="sec-h"><span>Vetted eBay listings</span></div><div class="empty">No vetted eBay listings on the list yet. Use “+ Log Purchase / Listing” to track a card you bought or skipped.</div>';
+  else if(vetted.length) html+=huntListingsBlock(vetted);
+  else if(huntTier==='vetted') html+='<div class="empty">'+(q?'No vetted listings match that search.':'Nothing in this filter.')+'</div>';
+  if(huntTier!=='vetted'){var plays=(HUNT.plays||[]).filter(function(c){return huntMatch(c,q)}), traps=(HUNT.traps||[]).filter(function(c){return huntMatch(c,q)});
+    if(plays.length){if(huntTier==='all') html+='<div class="sec-h"><span>Plays</span></div>'; html+=plays.map(huntCard).join('')}
+    if(traps.length){if(huntTier==='all') html+='<div class="sec-h"><span>Traps & caution</span></div>'; html+=traps.map(huntCard).join('')}}
+  if(!html){var empty=!(HUNT.plays||[]).length&&!(HUNT.traps||[]).length&&!allListings.length;
     html='<div class="empty">'+(empty?'No hunt targets this week.':(q?'No cards match that search.':'Nothing in this filter.'))+'</div>'}
   $('huntList').innerHTML=html}
+function huntSetDecision(l, decision, opts){if(decision!=='bought'&&decision!=='skipped'&&decision!=='watching') return; opts=opts||{};
+  var d=huntEnsure(l), emptyPaid=d.pricePaid==null||String(d.pricePaid).trim()==='';
+  d.decision=decision;
+  if(decision==='bought'){if(opts.priceFromListing||emptyPaid){var t=huntMoneyNum(l.totalPrice); if(t==null) t=huntMoneyNum(l.price); if(t!=null) d.pricePaid=huntTrimMoney(t)}
+    if(d.gradingCost==null||String(d.gradingCost).trim()==='') d.gradingCost='22';
+    if(d.trackStatus!=='raw'&&d.trackStatus!=='sent'&&d.trackStatus!=='graded') d.trackStatus='raw'}
+  d.updatedAt=new Date().toISOString(); d.snap=huntSnap(l); huntSave(); renderHunt()}
+function huntSubmitLog(){var d=huntLogDraft||huntBlankDraft(), cardName=String(d.cardName||'').trim();
+  if(!cardName){msg('Card name is required.', false); return}
+  var typedUrl=String(d.url||'').trim();
+  if(typedUrl&&!huntSafeUrl(typedUrl)){msg('Paste a full eBay link starting with https://', false); return}
+  var url=typedUrl?huntSafeUrl(typedUrl):'', itemId=huntItemIdFromUrl(url);
+  var price=huntMoneyNum(d.price), shipping=String(d.shipping||'').trim()===''?null:huntMoneyNum(d.shipping);
+  var total=d.totalTouched?huntMoneyNum(d.total):null;
+  if(total==null&&(price!=null||shipping!=null)) total=(price||0)+(shipping||0);
+  var decision=d.decision==='skipped'||d.decision==='watching'?d.decision:'bought';
+  var listing={id:itemId?('ebay-'+itemId):('user-'+Date.now()), playId:'', cardName:cardName, set:String(d.set||'').trim(), cardNumber:String(d.cardNumber||'').trim(),
+    itemId:itemId, title:cardName, url:url, price:price, shipping:shipping, totalPrice:total, seller:String(d.seller||'').trim(), sellerFeedback:String(d.sellerFeedback||'').trim(),
+    condition:String(d.condition||'').trim(), returns:'', screeningNotes:String(d.notes||'').trim(), checkedAt:new Date().toISOString().slice(0,10), confidence:''};
+  var key=huntTrackKey(listing), s=huntState();
+  if(!huntCatalogHas(key)){var idx=-1; s.custom.forEach(function(raw,i){var n=huntNormListing(raw,'custom'); if(n&&huntTrackKey(n)===key) idx=i});
+    if(idx>=0) s.custom[idx]=listing; else s.custom.unshift(listing)}
+  var target=huntListingByKey(key)||huntNormListing(listing,'custom');
+  huntLogOpen=false; huntLogDraft=null;
+  huntSetDecision(target, decision, {priceFromListing:decision==='bought'});
+  msg(decision==='bought'?'Purchase logged':'Listing logged', true)}
+function huntRemoveCustom(key){if(!key||!confirm('Remove this logged listing and its tracking?')) return;
+  var s=huntState();
+  s.custom=(s.custom||[]).filter(function(raw){var n=huntNormListing(raw,'custom'); return !n||huntTrackKey(n)!==key});
+  if(!huntCatalogHas(key)) delete s.decisions[key];
+  huntSave(); renderHunt(); msg('Logged listing removed', true)}
+function huntReportData(){var st=huntStats(), v=huntVerdict(st), bought=[], skipped=[];
+  huntMergedListings().forEach(function(l){var d=huntDecision(l), choice=huntChoice(d); if(choice==='watching') return;
+    var paid=huntMoneyNum(d.pricePaid), grade=huntMoneyNum(d.gradingCost);
+    var soldBlank=d.soldValue==null||String(d.soldValue).trim()===''; var sold=soldBlank?null:huntMoneyNum(d.soldValue);
+    var net=sold==null?null:Math.round((sold-(paid||0)-(grade||0))*100)/100;
+    var status=d.trackStatus==='sent'||d.trackStatus==='graded'?d.trackStatus:'raw';
+    var row={cardName:l.cardName||l.title||'', set:l.set||'', cardNumber:l.cardNumber||'', itemId:l.itemId||'', url:l.url||'', confidence:l.confidence||'', screeningNotes:l.screeningNotes||'',
+      pricePaid:paid, gradingCost:grade, status:choice==='bought'?huntLabel(HUNT_STATUSES,status):'', outcome:d.outcome?huntLabel(HUNT_OUTCOMES,d.outcome):'', soldValue:sold, net:net,
+      tags:huntTags(d).map(function(t){return huntLabel(HUNT_TAGS,t)}), note:d.note||'', skipReason:d.skipReason?huntLabel(HUNT_SKIPS,d.skipReason):''};
+    if(choice==='bought') bought.push(row); else skipped.push(row)});
+  return {report:'psa10-learning', asOf:new Date().toISOString(),
+    scorecard:{vetted:st.vetted, bought:st.bought, skipped:st.skipped, graded:st.graded, psa10s:st.tens, hitRate:st.rate==null?null:Math.round(st.rate*10)/10, verdict:v.label, netPnl:st.netN?st.net:null},
+    missReasons:huntMissRows(st.misses).map(function(r){return {tag:r.label, count:r.n}}), bought:bought, skipped:skipped}}
+function huntReportText(){var data=huntReportData(), sc=data.scorecard, lines=[];
+  lines.push('PSA 10 learning report'); lines.push('As of '+data.asOf);
+  lines.push('Vetted '+sc.vetted+' · Bought '+sc.bought+' · Skipped '+sc.skipped+' · Graded '+sc.graded);
+  lines.push('PSA 10s '+sc.psa10s+' · Hit rate '+(sc.hitRate==null?'—':sc.hitRate+'%')+' · Verdict '+sc.verdict);
+  lines.push('Net P&L '+(sc.netPnl==null?'—':money(sc.netPnl))); lines.push(''); lines.push('Miss reasons:');
+  if(!data.missReasons.length) lines.push('- none yet'); else data.missReasons.forEach(function(r){lines.push('- '+r.tag+' ('+r.count+')')});
+  lines.push(''); lines.push('Bought:'); if(!data.bought.length) lines.push('- none');
+  data.bought.forEach(function(r,i){lines.push((i+1)+'. '+(r.cardName||'Listing')+(r.set?' ('+r.set+(r.cardNumber?' '+r.cardNumber:'')+')':''));
+    if(r.itemId||r.url) lines.push('   '+(r.itemId?('item '+r.itemId+' '):'')+(r.url||''));
+    lines.push('   Paid '+(r.pricePaid==null?'—':money(r.pricePaid))+' · Grading '+(r.gradingCost==null?'—':money(r.gradingCost))+' · '+(r.status||'—'));
+    lines.push('   Outcome '+(r.outcome||'—')+' · Sold/est '+(r.soldValue==null?'—':money(r.soldValue))+' · Net '+(r.net==null?'—':money(r.net)));
+    lines.push('   Tags: '+(r.tags.length?r.tags.join(', '):'—'));
+    if(r.note) lines.push('   Note: '+r.note); if(r.screeningNotes) lines.push('   Screen: '+r.screeningNotes)});
+  lines.push(''); lines.push('Skipped:'); if(!data.skipped.length) lines.push('- none');
+  data.skipped.forEach(function(r,i){lines.push((i+1)+'. '+(r.cardName||'Listing')+(r.skipReason?' — '+r.skipReason:''))});
+  lines.push(''); lines.push(JSON.stringify(data)); return lines.join('\n')}
+function huntCopyReport(){copyStr(huntReportText(),'Learning report copied')}
+function huntExport(){var payload={kind:'psa10-outcome-backup', exportedAt:new Date().toISOString(), v:1, decisions:huntState().decisions, custom:huntState().custom};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), a=document.createElement('a'), url=URL.createObjectURL(blob);
+  a.href=url; a.download='psa10-outcomes-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1500); msg('Backup downloaded', true)}
+function huntApplyBackup(j){if(!j||typeof j!=='object'||Array.isArray(j)){msg('That file is not a tracking backup.', false); return}
+  if(!j.decisions&&(j.bought||j.report==='psa10-learning'||j.scorecard)){msg('That file is a learning report, not a backup. Choose the Export JSON file.', false); return}
+  if(!j.decisions||typeof j.decisions!=='object'||Array.isArray(j.decisions)){msg('Backup is missing decisions.', false); return}
+  if(!confirm('Merge this backup into tracking on this device? Listings in the file replace matching ones already saved here.')) return;
+  var s=huntState(), n=0;
+  Object.keys(j.decisions).forEach(function(k){if(!j.decisions[k]||typeof j.decisions[k]!=='object') return; s.decisions[k]=j.decisions[k]; n++});
+  if(Array.isArray(j.custom)) j.custom.forEach(function(raw){var norm=huntNormListing(raw,'custom'); if(!norm) return; var key=huntTrackKey(norm); if(huntCatalogHas(key)) return;
+    var idx=-1; s.custom.forEach(function(existing,i){var en=huntNormListing(existing,'custom'); if(en&&huntTrackKey(en)===key) idx=i});
+    if(idx>=0) s.custom[idx]=raw; else s.custom.push(raw)});
+  huntSave(); renderHunt(); msg('Merged '+n+' tracked listing'+(n===1?'':'s'), true)}
+function huntImportFile(inp){var f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){try{huntApplyBackup(JSON.parse(String(reader.result||'')))}catch(e){msg('That file is not valid JSON.', false)}};
+  reader.onerror=function(){msg('Could not read that file.', false)}; reader.readAsText(f)}
+function huntAction(el){var a=el.dataset.act;
+  if(a==='copy-report') huntCopyReport();
+  else if(a==='export') huntExport();
+  else if(a==='import') $('huntImport').click();
+  else if(a==='log'){huntLogOpen=!huntLogOpen; if(huntLogOpen&&!huntLogDraft) huntLogDraft=huntBlankDraft(); renderHunt()}
+  else if(a==='log-cancel'){huntLogOpen=false; renderHunt()}
+  else if(a==='log-save') huntSubmitLog();
+  else if(a==='remove-log') huntRemoveCustom(el.dataset.key)}
+function huntClick(e){var t=e.target.closest('[data-act],[data-logdec],[data-t],[data-dec],[data-status],[data-outcome],[data-tag],[data-skip]');
+  if(!t||!$('v-hunt').contains(t)) return;
+  if(t.dataset.act){huntAction(t); return}
+  if(t.dataset.logdec){if(!huntLogDraft) huntLogDraft=huntBlankDraft();
+    if(t.dataset.logdec==='bought'||t.dataset.logdec==='skipped'||t.dataset.logdec==='watching') huntLogDraft.decision=t.dataset.logdec;
+    renderHunt(); return}
+  if(t.dataset.t){huntTier=t.dataset.t; renderHunt(); return}
+  var key=t.dataset.key, l=key?huntListingByKey(key):null;
+  if(t.dataset.dec){if(l) huntSetDecision(l, t.dataset.dec); return}
+  if(!l) return;
+  var d=huntEnsure(l);
+  if(t.dataset.status){if(t.dataset.status==='raw'||t.dataset.status==='sent'||t.dataset.status==='graded') d.trackStatus=t.dataset.status}
+  else if(t.dataset.outcome) d.outcome=d.outcome===t.dataset.outcome?'':t.dataset.outcome;
+  else if(t.dataset.tag){var tags=huntTags(d).slice(), i=tags.indexOf(t.dataset.tag); if(i>=0) tags.splice(i,1); else tags.push(t.dataset.tag); d.tags=tags}
+  else if(t.dataset.skip) d.skipReason=d.skipReason===t.dataset.skip?'':t.dataset.skip;
+  else return;
+  d.updatedAt=new Date().toISOString(); d.snap=huntSnap(l); huntSave(); renderHunt()}
+function huntInput(e){if(e.target.dataset.log){huntLogOnInput(e); return}
+  var field=e.target.dataset.field, key=e.target.dataset.key; if(!field||!key) return;
+  var l=huntListingByKey(key); if(!l) return; var d=huntEnsure(l);
+  d[field]=e.target.value; d.updatedAt=new Date().toISOString(); d.snap=huntSnap(l); huntSave();
+  if(field==='pricePaid'||field==='gradingCost'||field==='soldValue'){var track=e.target.closest('.track'), net=track&&track.querySelector('[data-net]');
+    if(net) net.outerHTML=huntNetHtml(d); huntPaintScore()}}
 function loadHunt(){if($('app').classList.contains('hide'))return Promise.resolve();
   var req=++huntReq;huntLoading=true;if(!HUNT)renderHunt();
   return fetch('./psa10-hunt-list.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
     if(!r.ok)throw new Error('Hunt list failed to load ('+r.status+').');return r.json()}).then(function(j){
     if(req!==huntReq)return;
     if(!j||!Array.isArray(j.plays)||!Array.isArray(j.traps))throw new Error('Hunt list file is missing plays or traps.');
+    if(j.vettedListings==null) j.vettedListings=[];
+    else if(!Array.isArray(j.vettedListings)) throw new Error('Hunt list vettedListings must be an array.');
     HUNT=j;huntErr=''}).catch(function(e){if(req!==huntReq)return;
     var m=e&&e.message||'';huntErr=/JSON|token|Unexpected/i.test(m)?'Hunt list file is not valid JSON.':(m||'Could not load the hunt list.')})
     .then(function(){if(req!==huntReq)return;huntLoading=false;renderHunt()})}
-$('huntChips').onclick=function(e){var t=e.target.closest('[data-t]');if(!t)return;huntTier=t.dataset.t;renderHunt()};
+$('v-hunt').addEventListener('click', huntClick);
+$('v-hunt').addEventListener('input', huntInput);
+$('huntImport').addEventListener('change', function(){huntImportFile(this)});
 function closeSheet(id){show(id,false);document.body.style.overflow=''}
 function openSheet(id){show(id,true);document.body.style.overflow='hidden';var e=$(id).querySelector('.in');if(e){if(!e.querySelector('.backbar'))e.insertAdjacentHTML('afterbegin','<div class="backbar"><button onclick="closeSheet(\''+id+'\')">‹ Back</button></div>');e.scrollTop=0;requestAnimationFrame(function(){e.scrollTop=0});setTimeout(function(){e.scrollTop=0},60)}}
 
