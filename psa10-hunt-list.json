@@ -1,7 +1,7 @@
 {
   "_comment": "Weekly PSA 10 hunt list. Replace updatedAt, summary, plays, traps, and vettedListings; leave this note in place. Each card uses name, set, number, rawPrice, psa10Price, psa9Price, gemRate, pop10 (number or null), popTotal (number or null), volume, tier, note, priceChartingUrl, and addedDate (YYYY-MM-DD). Plays use tier top-pick, selective, or watch. Traps use tier trap or caution. rawPrice, psa10Price, psa9Price, gemRate, and volume are display strings. vettedListings is the screened eBay list for the week. Each listing uses id, playId (matching play name), cardName, set, cardNumber, itemId (eBay item id, or empty), title, url, price, shipping (number or null), totalPrice, seller, sellerFeedback, condition, returns, screeningNotes, checkedAt (YYYY-MM-DD), and confidence (high, medium, or low). Do not store Bought, Skipped, grades, or P&L in this file. The app keeps that on the device, keyed by itemId when set, otherwise by id, so a weekly replace does not wipe it. Keep a listing id stable if the same listing stays on the list.",
   "updatedAt": "2026-12-13",
-  "summary": "Dec 13 scan: one genuinely new verified play — Generations M Blastoise EX #18 (~$20 raw, PSA 10 $890–$1,450, PSA 9 $100–$229; low 12.6% gem rate, so cherry-pick). Mew #29, Steelix EX #108 and Mudkip #19 remain the top spreads, but the market is cooling: Steelix's last PSA 10 was $777 (Dec 6) and Mew #29's PSA 9 slipped to $105–$113. Downgraded to watch: Glaceon GX (no PSA 10 sale since Nov 18), Celebrations Mew (PSA 10 down to $456), Doduo ($295). New traps from this week's sleeper lists and X chatter: Shaymin and Xerneas Prism Stars (thin, wildly swinging sales), Roaring Skies Shaymin EX and M Latios EX (5–9% gem rates, ~5 sales/yr), and 30th Celebration Zapdos IR (PSA 10 down from $165 to $91). eBay blocked non-browser item-page fetches again, so only the Dec 6 Tyranitar copy is fully vetted; five other copies passed front screening only.",
+  "summary": "Dec 13 scan: one genuinely new verified play — Generations M Blastoise EX #18 (~$20 raw, PSA 10 $890–$1,450, PSA 9 $100–$229; low 12.6% gem rate, so cherry-pick). Mew #29, Steelix EX #108 and Mudkip #19 remain the top spreads, but the market is cooling: Steelix's last PSA 10 was $777 (Dec 6) and Mew #29's PSA 9 slipped to $105–$113. Downgraded to watch: Glaceon GX (no PSA 10 sale since Nov 18), Celebrations Mew (PSA 10 down to $456), Doduo ($295). New traps from this week's sleeper lists and X chatter: Shaymin and Xerneas Prism Stars (thin, wildly swinging sales), Roaring Skies Shaymin EX and M Latios EX (5–9% gem rates, ~5 sales/yr), and 30th Celebration Zapdos IR (PSA 10 down from $165 to $91). After a closer look, three Mew #29 Buy It Now listings passed screening, with caveats (quantity and close corner inspection not confirmed). Last week's Tyranitar copy 158020897393 fails on back centering (~65/35) and was removed. The cheap M Blastoise copy is Heavily Played and was removed. Front-only copies were removed.",
   "plays": [
     {
       "name": "Mew #29 Holo",
@@ -440,26 +440,6 @@
   ],
   "vettedListings": [
     {
-      "id": "2026-12-06-tyranitar-121",
-      "playId": "Tyranitar GX #121",
-      "cardName": "Tyranitar GX #121",
-      "set": "SM Lost Thunder",
-      "cardNumber": "121/214",
-      "itemId": "158020897393",
-      "title": "Tyranitar GX 121/214 Holo GX Rare Lost Thunder Pokemon Holo Near Mint",
-      "url": "https://www.ebay.com/itm/158020897393",
-      "price": 15,
-      "shipping": 0.78,
-      "totalPrice": 15.78,
-      "seller": "Trader A's Store (trader_a)",
-      "sellerFeedback": "7,728 (99.9%)",
-      "condition": "Near Mint (ungraded)",
-      "returns": "",
-      "screeningNotes": "PASSED front+back full-res check on Dec 6 (front ~55/45, back ~52/48, clean). Still live in Pallet on Dec 13 at the same $15.78; quantity not rechecked. Nampa ID.",
-      "checkedAt": "2026-12-13",
-      "confidence": "high"
-    },
-    {
       "id": "2026-12-13-mew-29-298523055743",
       "playId": "Mew #29 Holo",
       "cardName": "Mew #29 Holo",
@@ -471,13 +451,13 @@
       "price": 17.99,
       "shipping": null,
       "totalPrice": 17.99,
-      "seller": "cardsandclothes547",
+      "seller": "iQTCG",
       "sellerFeedback": "4,019 (99.7%)",
       "condition": "Near Mint (per title)",
       "returns": "",
-      "screeningNotes": "FRONT-ONLY: back photo, quantity, seller location and shipping NOT verified (eBay item pages returned 403/timeout to non-browser fetches). Flat scan, front ~50/50 L/R, ~46/54 T/B, sharp corners, clean holo/surface.",
+      "screeningNotes": "Passed later check: fronts checked from full-res images, backs enlarged on the live page. Near Mint, US seller, Buy It Now. Front ~50/50, back ~55/45, sharp clean scans. Quantity not confirmed directly; corners not examined closely. Seller iQTCG (4,019, 99.7%) is away until Dec 21, so shipping will be late.",
       "checkedAt": "2026-12-13",
-      "confidence": "low"
+      "confidence": "medium"
     },
     {
       "id": "2026-12-13-mew-29-840073167301",
@@ -495,9 +475,9 @@
       "sellerFeedback": "948 (99.8%)",
       "condition": "Near Mint (per title)",
       "returns": "",
-      "screeningNotes": "FRONT-ONLY: back photo, quantity, seller location and shipping NOT verified (eBay item pages returned 403/timeout to non-browser fetches). Flat scan, front ~48/52 both axes, sharp corners, clean edges. Seller has a second copy (840073167310).",
+      "screeningNotes": "Passed later check: fronts checked from full-res images, backs enlarged on the live page. Near Mint, US seller, Buy It Now with best offer. Front ~48/52, back ~60/40, sharp corners, 30-day returns. Quantity not confirmed directly. Seller implode573 (948, 99.8%).",
       "checkedAt": "2026-12-13",
-      "confidence": "low"
+      "confidence": "medium"
     },
     {
       "id": "2026-12-13-mew-29-840073167310",
@@ -515,49 +495,9 @@
       "sellerFeedback": "948 (99.8%)",
       "condition": "Near Mint (per title)",
       "returns": "",
-      "screeningNotes": "FRONT-ONLY: back photo, quantity, seller location and shipping NOT verified (eBay item pages returned 403/timeout to non-browser fetches). Flat scan, front ~49/51 L/R, ~52/48 T/B, sharp corners, clean edges.",
+      "screeningNotes": "Passed later check: fronts checked from full-res images, backs enlarged on the live page. Near Mint, US seller, Buy It Now with best offer. Front ~49/51, back ~65/35, clean. Quantity not confirmed directly; corners not examined closely. Photos look very similar to 840073167301, so confirm with the seller it is a different copy.",
       "checkedAt": "2026-12-13",
-      "confidence": "low"
-    },
-    {
-      "id": "2026-12-13-mew-29-158372032922",
-      "playId": "Mew #29 Holo",
-      "cardName": "Mew #29 Holo",
-      "set": "XY Fates Collide",
-      "cardNumber": "29/124",
-      "itemId": "158372032922",
-      "title": "Mew 29/124 Fates Collide Holo",
-      "url": "https://www.ebay.com/itm/158372032922",
-      "price": 12.49,
-      "shipping": null,
-      "totalPrice": 12.49,
-      "seller": "csevinsky87",
-      "sellerFeedback": "117 (99.0%)",
-      "condition": "Not stated",
-      "returns": "",
-      "screeningNotes": "FRONT-ONLY: back photo, quantity, seller location and shipping NOT verified (eBay item pages returned 403/timeout to non-browser fetches). Flat photo, front ~53/47 L/R, ~46/54 T/B, corners look sharp. Title has no condition stated.",
-      "checkedAt": "2026-12-13",
-      "confidence": "low"
-    },
-    {
-      "id": "2026-12-13-mblastoise-18-267654255995",
-      "playId": "M Blastoise EX #18 Holo",
-      "cardName": "M Blastoise EX #18 Holo",
-      "set": "XY Generations",
-      "cardNumber": "18/83",
-      "itemId": "267654255995",
-      "title": "Pokemon TCG M Blastoise EX Ultra Rare Generations 18/83",
-      "url": "https://www.ebay.com/itm/267654255995",
-      "price": 25.34,
-      "shipping": null,
-      "totalPrice": 25.34,
-      "seller": "cupcakes_cardakery",
-      "sellerFeedback": "3,941 (99.8%)",
-      "condition": "Not stated",
-      "returns": "",
-      "screeningNotes": "FRONT-ONLY: back photo, quantity, seller location and shipping NOT verified (eBay item pages returned 403/timeout to non-browser fetches). Flat scan, borders look even, corners sharp, clean holo. Price is ~$5 above the $20 raw guide.",
-      "checkedAt": "2026-12-13",
-      "confidence": "low"
+      "confidence": "medium"
     }
   ]
 }
